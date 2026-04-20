@@ -32,6 +32,7 @@ transporter.verify((error) => {
 
 // Contact API
 app.post("/contact", async (req, res) => {
+  console.log("📧 Received contact request:", req.body);
   try {
     const { name, email, message } = req.body;
 
@@ -67,6 +68,14 @@ app.post("/contact", async (req, res) => {
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
+});
+
+server.on("error", (error) => {
+  if (error.code === "EADDRINUSE") {
+    console.error(`❌ Port ${PORT} is already in use. stop the other process or set a different PORT.`);
+    process.exit(1);
+  }
+  console.error(error);
 });
